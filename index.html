@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civic Issue Reporting System - Database Schema</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin: 30px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        h3 {
+            color: var(--dark);
+            margin: 20px 0 10px;
+        }
+        
+        .schema-overview {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+        }
+        
+        .table-body {
+            padding: 20px;
+        }
+        
+        .field {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .field-name {
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .field-type {
+            color: #666;
+            font-family: monospace;
+        }
+        
+        .relationships {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .relationship {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .erd-diagram {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .erd-placeholder {
+            height: 400px;
+            background: linear-gradient(45deg, #e8f4fc, #f0f8ff);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #777;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .indexes {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .index-list {
+            list-style: none;
+        }
+        
+        .index-list li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-family: monospace;
+        }
+        
+        .note {
+            background: #fff8e1;
+            padding: 15px;
+            border-left: 4px solid var(--warning);
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Civic Issue Reporting System - Database Schema</h1>
+            <p>Complete database design for user and admin functionality</p>
+        </header>
+        
+        <div class="schema-overview">
+            <h2>Database Overview</h2>
+            <p>This schema supports all features of the Civic Issue Reporting System including user management, issue reporting, tracking, notifications, and administrative functions.</p>
+            <p>The database is designed to be scalable and efficient, with proper indexing and relationships to support the application's requirements.</p>
+        </div>
+        
+        <h2>Database Tables</h2>
+        <div class="tables-grid">
+            <!-- Users Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <i class="fas fa-users"></i> users
+                </div>
+                <div class="table-body">
+                    <div class="field">
+                        <span class="field-name">id</span>
+                        <span class="field-type">UUID (PK)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">email</span>
+                        <span class="field-type">VARCHAR(255)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">phone</span>
+                        <span class="field-type">VARCHAR(20)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">password_hash</span>
+                        <span class="field-type">VARCHAR(255)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">full_name</span>
+                        <span class="field-type">VARCHAR(100)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">role</span>
+                        <span class="field-type">ENUM('citizen', 'staff', 'admin')</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">department_id</span>
+                        <span class="field-type">UUID (FK → departments)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">is_verified</span>
+                        <span class="field-type">BOOLEAN</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">created_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">updated_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Issues Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <i class="fas fa-clipboard-list"></i> issues
+                </div>
+                <div class="table-body">
+                    <div class="field">
+                        <span class="field-name">id</span>
+                        <span class="field-type">UUID (PK)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">title</span>
+                        <span class="field-type">VARCHAR(255)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">description</span>
+                        <span class="field-type">TEXT</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">category_id</span>
+                        <span class="field-type">UUID (FK → categories)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">reporter_id</span>
+                        <span class="field-type">UUID (FK → users)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">assigned_department</span>
+                        <span class="field-type">UUID (FK → departments)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">assigned_staff</span>
+                        <span class="field-type">UUID (FK → users)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">priority</span>
+                        <span class="field-type">ENUM('low', 'medium', 'high', 'critical')</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">status</span>
+                        <span class="field-type">ENUM('submitted', 'in_progress', 'resolved', 'closed')</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">latitude</span>
+                        <span class="field-type">DECIMAL(10, 8)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">longitude</span>
+                        <span class="field-type">DECIMAL(11, 8)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">address</span>
+                        <span class="field-type">VARCHAR(500)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">created_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">updated_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">resolved_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Categories Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <i class="fas fa-tags"></i> categories
+                </div>
+                <div class="table-body">
+                    <div class="field">
+                        <span class="field-name">id</span>
+                        <span class="field-type">UUID (PK)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">name</span>
+                        <span class="field-type">VARCHAR(100)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">description</span>
+                        <span class="field-type">TEXT</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">department_id</span>
+                        <span class="field-type">UUID (FK → departments)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">sla_hours</span>
+                        <span class="field-type">INTEGER</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">created_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Departments Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <i class="fas fa-building"></i> departments
+                </div>
+                <div class="table-body">
+                    <div class="field">
+                        <span class="field-name">id</span>
+                        <span class="field-type">UUID (PK)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">name</span>
+                        <span class="field-type">VARCHAR(100)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">description</span>
+                        <span class="field-type">TEXT</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">contact_email</span>
+                        <span class="field-type">VARCHAR(255)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">contact_phone</span>
+                        <span class="field-type">VARCHAR(20)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">created_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Media Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <i class="fas fa-images"></i> media
+                </div>
+                <div class="table-body">
+                    <div class="field">
+                        <span class="field-name">id</span>
+                        <span class="field-type">UUID (PK)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">issue_id</span>
+                        <span class="field-type">UUID (FK → issues)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">file_url</span>
+                        <span class="field-type">VARCHAR(500)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">file_type</span>
+                        <span class="field-type">ENUM('image', 'video', 'audio')</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">uploaded_by</span>
+                        <span class="field-type">UUID (FK → users)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">created_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Comments Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <i class="fas fa-comments"></i> comments
+                </div>
+                <div class="table-body">
+                    <div class="field">
+                        <span class="field-name">id</span>
+                        <span class="field-type">UUID (PK)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">issue_id</span>
+                        <span class="field-type">UUID (FK → issues)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">user_id</span>
+                        <span class="field-type">UUID (FK → users)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">comment_text</span>
+                        <span class="field-type">TEXT</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">is_internal</span>
+                        <span class="field-type">BOOLEAN</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">created_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Status History Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <i class="fas fa-history"></i> status_history
+                </div>
+                <div class="table-body">
+                    <div class="field">
+                        <span class="field-name">id</span>
+                        <span class="field-type">UUID (PK)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">issue_id</span>
+                        <span class="field-type">UUID (FK → issues)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">old_status</span>
+                        <span class="field-type">VARCHAR(50)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">new_status</span>
+                        <span class="field-type">VARCHAR(50)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">changed_by</span>
+                        <span class="field-type">UUID (FK → users)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">change_reason</span>
+                        <span class="field-type">TEXT</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">created_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Notifications Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <i class="fas fa-bell"></i> notifications
+                </div>
+                <div class="table-body">
+                    <div class="field">
+                        <span class="field-name">id</span>
+                        <span class="field-type">UUID (PK)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">user_id</span>
+                        <span class="field-type">UUID (FK → users)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">issue_id</span>
+                        <span class="field-type">UUID (FK → issues)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">title</span>
+                        <span class="field-type">VARCHAR(255)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">message</span>
+                        <span class="field-type">TEXT</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">type</span>
+                        <span class="field-type">ENUM('status_update', 'assignment', 'comment', 'system')</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">is_read</span>
+                        <span class="field-type">BOOLEAN</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-name">created_at</span>
+                        <span class="field-type">TIMESTAMP</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="relationships">
+            <h2>Table Relationships</h2>
+            
+            <div class="relationship">
+                <h3>Users → Issues (One-to-Many)</h3>
+                <p>A user can report multiple issues, but each issue is reported by exactly one user.</p>
+            </div>
+            
+            <div class="relationship">
+                <h3>Departments → Users (One-to-Many)</h3>
+                <p>A department can have multiple staff members, but each staff member belongs to one department.</p>
+            </div>
+            
+            <div class="relationship">
+                <h3>Categories → Issues (One-to-Many)</h3>
+                <p>A category can have multiple issues, but each issue belongs to one category.</p>
+            </div>
+            
+            <div class="relationship">
+                <h3>Issues → Media (One-to-Many)</h3>
+                <p>An issue can have multiple media attachments, but each media item belongs to one issue.</p>
+            </div>
+            
+            <div class="relationship">
+                <h3>Issues → Comments (One-to-Many)</h3>
+                <p>An issue can have multiple comments, but each comment belongs to one issue.</p>
+            </div>
+            
+            <div class="relationship">
+                <h3>Issues → Status History (One-to-Many)</h3>
+                <p>An issue can have multiple status changes, but each status change record belongs to one issue.</p>
+            </div>
+        </div>
+        
+        <div class="erd-diagram">
+            <h2>Entity-Relationship Diagram</h2>
+            <div class="erd-placeholder">
+                [Visual ERD Diagram Would Appear Here]
+            </div>
+            <p>The diagram above illustrates how all tables relate to each other in the database schema.</p>
+        </div>
+        
+        <div class="indexes">
+            <h2>Key Indexes</h2>
+            <ul class="index-list">
+                <li>CREATE INDEX idx_issues_reporter_id ON issues(reporter_id);</li>
+                <li>CREATE INDEX idx_issues_status ON issues(status);</li>
+                <li>CREATE INDEX idx_issues_category_id ON issues(category_id);</li>
+                <li>CREATE INDEX idx_issues_assigned_department ON issues(assigned_department);</li>
+                <li>CREATE INDEX idx_issues_created_at ON issues(created_at);</li>
+                <li>CREATE INDEX idx_comments_issue_id ON comments(issue_id);</li>
+                <li>CREATE INDEX idx_notifications_user_id ON notifications(user_id);</li>
+                <li>CREATE INDEX idx_notifications_issue_id ON notifications(issue_id);</li>
+                <li>CREATE INDEX idx_status_history_issue_id ON status_history(issue_id);</li>
+                <li>CREATE INDEX idx_users_department_id ON users(department_id);</li>
+                <li>CREATE INDEX idx_users_email ON users(email);</li>
+                <li>CREATE INDEX idx_users_phone ON users(phone);</li>
+            </ul>
+        </div>
+        
+        <div class="note">
+            <h3>Implementation Notes</h3>
+            <p>This schema is designed for PostgreSQL but can be adapted for other SQL databases. The use of UUIDs as primary keys provides better scalability and security compared to auto-incrementing integers.</p>
+            <p>For geospatial queries, consider using PostGIS extension with PostgreSQL for more efficient location-based queries.</p>
+            <p>All tables include created_at and updated_at timestamps for auditing and tracking purposes.</p>
+        </div>
+    </div>
+</body>
+</html>
